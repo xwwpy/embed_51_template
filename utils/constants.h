@@ -1,0 +1,1 @@
+#define MAX_FREQUENCY 11059200
