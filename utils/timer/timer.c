@@ -17,9 +17,9 @@ static uint8_t delete_queue[MAX_TASK_NUM] = {0, 0, 0, 0};
 static uint8_t task_num = 0;
 
 void Timer0_init(){
-	TMOD &= 0xf0; // 恢复后低4位为0
+	TMOD &= 0xF0; // 恢复后低4位为0
 	TMOD |= 0x01; // 使用模式1 并且是使用内部系统时钟作为输入
-	TH0 = 0xfc;  // 定时1ms
+	TH0 = 0xFC;  // 定时1ms
 	TL0 = 0x66;
 	TR0 = 1; // 允许定时器0运行
 	ET0 = 1; // 启用定时器0
@@ -28,7 +28,7 @@ void Timer0_init(){
 
 void Timer0_init_0_1ms() { 
 	TMOD |= 0x01;
-	TH0 = 0xff;  // 定时0.1ms
+	TH0 = 0xFF;  // 定时0.1ms
 	TL0 = 0xA3;
 	TR0 = 1;
 	ET0 = 1;
@@ -53,22 +53,22 @@ void remove_task_timer_0(uint8_t task_id) {
 }
 
 void Timer0_restart_0_1ms() {
-	TH0 = 0xff;
+	TH0 = 0xFF;
 	TL0 = 0xA3;
 	TF0 = 0; // 清除定时器0的标志位
 }
 
 void Timer0_restart() {
-	TH0 = 0xfc;
+	TH0 = 0xFC;
 	TL0 = 0x66;
 	TF0 = 0;
 }
 
 
 void Timer1_init() {
-	TMOD &= 0x0f; // 恢复后高4位为0
+	TMOD &= 0x0F; // 恢复后高4位为0
 	TMOD |= 0x10; // 使用模式1 
-	TH1 = 0xfc; // 定时1ms
+	TH1 = 0xFC; // 定时1ms
 	TL0 = 0x66;
 	TR1 = 1; // 允许定时器1运行
 	ET1 = 1; // 	启用定时器1
@@ -76,7 +76,7 @@ void Timer1_init() {
 }
 
 void Timer1_restart() {
-	TH1 = 0xfc;
+	TH1 = 0xFC;
 	TL1 = 0x16;
 	TF1 = 0;
 }
