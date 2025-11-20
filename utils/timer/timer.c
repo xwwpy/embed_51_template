@@ -7,7 +7,7 @@ typedef struct {
 	uint16_t period; // 多久执行一次 单位ms
 	uint16_t current_time; // 当前计数
 	uint8_t enable; // 是否启用
-	int8_t run_times; // 运行次数 -1为无限次
+	int16_t run_times; // 运行次数 -1为无限次
 	Task_Timer_0_callback task; // 回调函数
 } Task_Timer_0;
 static Task_Timer_0 tasks[MAX_TASK_NUM];
@@ -35,7 +35,7 @@ void Timer0_init_0_1ms() {
 	EA = 1;
 }
 
-int8_t add_task_timer_0(uint16_t period, Task_Timer_0_callback task_callback, int8_t run_times) {
+int8_t add_task_timer_0(uint16_t period, Task_Timer_0_callback task_callback, int16_t run_times) {
 	Task_Timer_0 task;
 	if (task_num >= MAX_TASK_NUM) return -1;
 	task.period = period;

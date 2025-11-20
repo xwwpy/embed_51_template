@@ -1,19 +1,25 @@
 #include "REG52.H"
 #include "constants.h"
+#include "null.h"
+#include "utils/UART/UART.h"
+
+static UART_RECEIVE_CALLBACK receive_callback = NULL;
+
+static UART_SEND_CALLBACK send_callback = NULL;
 /**
 * @brief 串口初始化
 * @param baud 目标的波特率 支持最大值为28800
 */
 void ConfigUART(unsigned int baud){
 	// 对于模式1默认是使用定时器1，并且必须为定时器1的模式2
-	SCON = 0x50; // 配置串行控制寄存器为模式1
+	SCON = 0x50; // 配置串行控制寄存器为模式1 并且开启接收数据的开关
 	PCON = 0; // 配置电源模式
-	TMOD &= 0xF0;
+	TMOD &= 0x0F; // 恢复高4位为0
 	TMOD |= 0x20; // 使用8位自动重载模式 即当TL1溢出时，会直接置为为TH1的值，使用模式1的好处是不需要使用中断来重置初始值
 	TH1 = 256 - (MAX_FREQUENCY / 12 / 32) / baud; // 计算波特率
 	TL1 = TH1;
-	ET1 = 0; // 启用定时器
-	TR1 = 1; // 定时器开始计时
+	ET1 = 0; // 关闭定时器1中断
+	TR1 = 1; // 定时器1开始计时
 	EA = 1; // 使能总中断
 	ES = 1; // UART 中断使能
 }
@@ -24,7 +30,30 @@ void ConfigUART(unsigned int baud){
 
 void UART_SendByte(unsigned char val)
 {
-	SBUF = val;
-	while (TI == 0);
-	TI = 0; // 必须通过软件复位
+	SBUF = val; // 装载数据
+	while (TI == 0); // 等待数据发送完毕
+}
+
+void set_UART_RECEIVE_CALLBACK(UART_RECEIVE_CALLBACK callback) {
+	receive_callback = callback;
+}
+
+void set_UART_SEND_CALLBACK(UART_SEND_CALLBACK callback) {
+	send_callback = callback;
+}
+
+void UART_Interrupt() interrupt UART0_VECTOR {
+	if (RI) { // 如果是接收数据中断
+		P2 = SBUF;
+		if (receive_callback != NULL) { // 如果有回调函数
+			receive_callback(SBUF); // 调用回调函数
+		}
+		RI = 0; // 必须通过软件进行复位
+		return;
+	} else if (TI) { // 如果是发送数据中断
+		if (send_callback != NULL) { // 如果有回调函数
+			send_callback(SBUF); // 调用回调函数
+		}
+		TI = 0; // 必须通过软件进行复位
+	}
 }
