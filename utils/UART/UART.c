@@ -6,6 +6,7 @@
 static UART_RECEIVE_CALLBACK receive_callback = NULL;
 
 static UART_SEND_CALLBACK send_callback = NULL;
+static bit byte_is_sending = 0; // 是否正在发送数据 0 代表未在发送，1代表正在发送
 /**
 * @brief 串口初始化
 * @param baud 目标的波特率 支持最大值为28800
@@ -13,7 +14,7 @@ static UART_SEND_CALLBACK send_callback = NULL;
 void ConfigUART(unsigned int baud){
 	// 对于模式1默认是使用定时器1，并且必须为定时器1的模式2
 	SCON = 0x50; // 配置串行控制寄存器为模式1 并且开启接收数据的开关
-	PCON = 0; // 配置电源模式
+	PCON &= 0x7F; // 设置SMOD为0 即对定时器的溢出率进行二分频
 	TMOD &= 0x0F; // 恢复高4位为0
 	TMOD |= 0x20; // 使用8位自动重载模式 即当TL1溢出时，会直接置为为TH1的值，使用模式1的好处是不需要使用中断来重置初始值
 	TH1 = 256 - (MAX_FREQUENCY / 12 / 32) / baud; // 计算波特率
@@ -32,9 +33,9 @@ void ConfigUART(unsigned int baud){
 
 void UART_SendByte(unsigned char val)
 {
+	while (byte_is_sending); // 等待上一次数据发送完毕
+	byte_is_sending = 1; // 设置正在发送数据
 	SBUF = val; // 装载数据
-	while (TI == 0); // 等待数据发送完毕
-	TI = 0; // 必须通过软件进行复位
 }
 
 
@@ -65,6 +66,7 @@ void UART_Interrupt() interrupt UART0_VECTOR {
 		if (send_callback != NULL) { // 如果有回调函数
 			send_callback(SBUF); // 调用回调函数
 		}
-		// 不能在这里将TI复位 否则会持续的在UART_SendByte循环中
+		byte_is_sending = 0;
+		TI = 0;
 	}
 }
