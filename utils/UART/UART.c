@@ -34,6 +34,15 @@ void UART_SendByte(unsigned char val)
 {
 	SBUF = val; // 装载数据
 	while (TI == 0); // 等待数据发送完毕
+	TI = 0; // 必须通过软件进行复位
+}
+
+
+void UART_SendString(char *str) {
+	while (*str != '\0') {
+		UART_SendByte(*str);
+		str++;
+	}
 }
 
 void set_UART_RECEIVE_CALLBACK(UART_RECEIVE_CALLBACK callback) {
@@ -56,6 +65,6 @@ void UART_Interrupt() interrupt UART0_VECTOR {
 		if (send_callback != NULL) { // 如果有回调函数
 			send_callback(SBUF); // 调用回调函数
 		}
-		TI = 0; // 必须通过软件进行复位
+		// 不能在这里将TI复位 否则会持续的在UART_SendByte循环中
 	}
 }
