@@ -23,8 +23,8 @@ void revceive_callback(int8_t _data) {
 
 void main(){
     Timer0_init_0_1ms();
-    add_task_timer_0(500, task_0, 100);
-    add_task_timer_0(1000, task_1, 100);
+    add_task_timer_0(500, task_0, -1);
+    add_task_timer_0(1000, task_1, -1);
     set_UART_RECEIVE_CALLBACK(revceive_callback);
     ConfigUART(9600);
     while (1) {

@@ -22,6 +22,8 @@ void ConfigUART(unsigned int baud){
 	TR1 = 1; // 定时器1开始计时
 	EA = 1; // 使能总中断
 	ES = 1; // UART 中断使能
+	TI = 0; // 清除发送完成标志
+	RI = 0; // 清除接收完成标志
 }
 
 /**
