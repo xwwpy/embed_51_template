@@ -7,6 +7,9 @@ static UART_RECEIVE_CALLBACK receive_callback = NULL;
 
 static UART_SEND_CALLBACK send_callback = NULL;
 static bit byte_is_sending = 0; // 是否正在发送数据 0 代表未在发送，1代表正在发送
+static bit byte_is_receiving = 0; // 是否正在接收数据
+static uint8_t time_after_receive = 0; // 串口接收数据后，等待一定时间，如果还没有数据，则认为接收完成
+static uint8_t max_wait_time = 10; // 默认等待1ms
 /**
 * @brief 串口初始化
 * @param baud 目标的波特率 支持最大值为28800
@@ -33,9 +36,24 @@ void ConfigUART(unsigned int baud){
 
 void UART_SendByte(unsigned char val)
 {
-	while (byte_is_sending); // 等待上一次数据发送完毕
+	while (byte_is_sending); // 等待上一次数据发送完毕 
 	byte_is_sending = 1; // 设置正在发送数据
 	SBUF = val; // 装载数据
+}
+
+void add_time() {
+	if (byte_is_receiving) {
+		time_after_receive++;
+	}
+}
+
+bit whether_end_receive() {
+	if (time_after_receive >= max_wait_time && byte_is_receiving) {
+		byte_is_receiving = 0;
+		time_after_receive = 0;
+		return 1;
+	}
+	return 0;
 }
 
 
@@ -56,11 +74,12 @@ void set_UART_SEND_CALLBACK(UART_SEND_CALLBACK callback) {
 
 void UART_Interrupt() interrupt UART0_VECTOR {
 	if (RI) { // 如果是接收数据中断
-		P2 = SBUF;
 		if (receive_callback != NULL) { // 如果有回调函数
 			receive_callback(SBUF); // 调用回调函数
 		}
 		RI = 0; // 必须通过软件进行复位
+		time_after_receive = 0;
+		byte_is_receiving = 1;
 		return;
 	} else if (TI) { // 如果是发送数据中断
 		if (send_callback != NULL) { // 如果有回调函数
