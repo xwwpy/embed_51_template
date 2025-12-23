@@ -1,5 +1,5 @@
 #include "Atmel/REGX52.H"
-#include "utils/timer/timer.h"
+#include "timer.h"
 
 #define MAX_TASK_NUM 4
 
@@ -64,7 +64,6 @@ void Timer0_restart() {
 	TF0 = 0;
 }
 
-
 void Timer1_init() {
 	TMOD &= 0x0F; // 恢复后高4位为0
 	TMOD |= 0x10; // 使用模式1 
@@ -90,6 +89,7 @@ void delete_task() {
 				tasks[j] = tasks[j + 1];
 			}
 			task_num--; // 任务数量减1
+			delete_queue[i] = 0; // 删除完成
 		}
 	}
 }
@@ -97,7 +97,7 @@ void delete_task() {
 void TIM0_Handler() interrupt TIM0_VECTOR {
 	uint8_t i = 0;
 	Task_Timer_0* current_task;
-	Timer0_restart();
+	Timer0_restart_0_1ms();
 	for (; i < task_num; i++) {
 		current_task = &tasks[i];
 		if (current_task->enable) { // 只有当启用的时候才执行
