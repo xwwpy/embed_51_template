@@ -14,7 +14,7 @@ static uint8_t max_wait_time = 10; // 默认等待1ms
 * @brief 串口初始化
 * @param baud 目标的波特率 支持最大值为28800
 */
-void ConfigUART(unsigned int baud){
+void ConfigUART(uint16_t baud){
 	// 对于模式1默认是使用定时器1，并且必须为定时器1的模式2
 	SCON = 0x50; // 配置串行控制寄存器为模式1 并且开启接收数据的开关
 	PCON &= 0x7F; // 设置SMOD为0 即对定时器的溢出率进行二分频
@@ -34,7 +34,7 @@ void ConfigUART(unsigned int baud){
 * @brief 要发送的数据
 */
 
-void UART_SendByte(unsigned char val)
+void UART_SendByte(uint8_t val)
 {
 	byte_is_sending = 1; // 设置正在发送数据
 	SBUF = val; // 装载数据
@@ -105,41 +105,41 @@ void UART_Interrupt() interrupt UART0_VECTOR {
 
 
 // 解析命令参考代码
-uint8_t buffer_capacity = 10; 
-uint8_t buffer[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,};
-char* to_be_check_command[] = {"on", "off"};
-uint8_t buffer_size = 0;
+// uint8_t buffer_capacity = 10; 
+// uint8_t buffer[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,};
+// char* to_be_check_command[] = {"on", "off"};
+// uint8_t buffer_size = 0;
 
-void revceive_callback(int8_t _data) {
-    if (buffer_size + 1 >= buffer_capacity) {
-        return;
-    }
-    buffer[buffer_size] = _data;
-    buffer_size += 1;
-}
+// void revceive_callback(int8_t _data) {
+//     if (buffer_size + 1 >= buffer_capacity) {
+//         return;
+//     }
+//     buffer[buffer_size] = _data;
+//     buffer_size += 1;
+// }
 
-void resolve_multi_command() {
-    char current_data[11];
-    uint8_t i = 0;
+// void resolve_multi_command() {
+//     char current_data[11];
+//     uint8_t i = 0;
     
-    // 正确地将buffer中的数据复制到current_data中
-    for (; i < buffer_size && i < 20; i++) {
-        current_data[i] = buffer[i];
-    }
-    current_data[i] = '\0';
-    buffer_size = 0;
+//     // 正确地将buffer中的数据复制到current_data中
+//     for (; i < buffer_size && i < 20; i++) {
+//         current_data[i] = buffer[i];
+//     }
+//     current_data[i] = '\0';
+//     buffer_size = 0;
 
-    if (strcmp(current_data, to_be_check_command[0]) == 0) {
-        UART_SendString("ok:led is on\n");
-        P2 = 0;
-    } else if (strcmp(current_data, to_be_check_command[1]) == 0) {
-        UART_SendString("ok:led is off\n");
-        P2 = 0xFF;
-    } else {
-        UART_SendString("error:command not found\n");
-    }
+//     if (strcmp(current_data, to_be_check_command[0]) == 0) {
+//         UART_SendString("ok:led is on\n");
+//         P2 = 0;
+//     } else if (strcmp(current_data, to_be_check_command[1]) == 0) {
+//         UART_SendString("ok:led is off\n");
+//         P2 = 0xFF;
+//     } else {
+//         UART_SendString("error:command not found\n");
+//     }
 
-}
+// }
 
 
 // Timer0_init_0_1ms();

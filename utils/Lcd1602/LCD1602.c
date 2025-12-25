@@ -1,4 +1,5 @@
 #include "REG52.H"
+#include "LCD1602.h"
 
 //引脚配置：
 sbit LCD_RS=P2^6;
@@ -14,7 +15,7 @@ sbit LCD_EN=P2^7;
   */
 void LCD_Delay()
 {
-	unsigned char i, j;
+	uint8_t i, j;
 
 	i = 2;
 	j = 239;
@@ -29,7 +30,7 @@ void LCD_Delay()
   * @param  Command 要写入的命令
   * @retval 无
   */
-void LCD_WriteCommand(unsigned char Command)
+void LCD_WriteCommand(uint8_t Command)
 {
 	LCD_RS=0;
 	LCD_RW=0;
@@ -45,7 +46,7 @@ void LCD_WriteCommand(unsigned char Command)
   * @param  Data 要写入的数据
   * @retval 无
   */
-void LCD_WriteData(unsigned char Data)
+void LCD_WriteData(uint8_t Data)
 {
 	LCD_RS=1;
 	LCD_RW=0;
@@ -62,7 +63,7 @@ void LCD_WriteData(unsigned char Data)
   * @param  Column 列位置，范围：1~16
   * @retval 无
   */
-void LCD_SetCursor(unsigned char Line,unsigned char Column)
+void LCD_SetCursor(uint8_t Line,uint8_t Column)
 {
 	if(Line==1)
 	{
@@ -94,7 +95,7 @@ void LCD_Init()
   * @param  Char 要显示的字符
   * @retval 无
   */
-void LCD_ShowChar(unsigned char Line,unsigned char Column,char Char)
+void LCD_ShowChar(uint8_t Line,uint8_t Column,char Char)
 {
 	LCD_SetCursor(Line,Column);
 	LCD_WriteData(Char);
@@ -107,9 +108,9 @@ void LCD_ShowChar(unsigned char Line,unsigned char Column,char Char)
   * @param  String 要显示的字符串
   * @retval 无
   */
-void LCD_ShowString(unsigned char Line,unsigned char Column,char *String)
+void LCD_ShowString(uint8_t Line,uint8_t Column,char *String)
 {
-	unsigned char i;
+	uint8_t i;
 	LCD_SetCursor(Line,Column);
 	for(i=0;String[i]!='\0';i++)
 	{
@@ -122,7 +123,7 @@ void LCD_ShowString(unsigned char Line,unsigned char Column,char *String)
   */
 int LCD_Pow(int X,int Y)
 {
-	unsigned char i;
+	uint8_t i;
 	int Result=1;
 	for(i=0;i<Y;i++)
 	{
@@ -139,9 +140,9 @@ int LCD_Pow(int X,int Y)
   * @param  Length 要显示数字的长度，范围：1~5
   * @retval 无
   */
-void LCD_ShowNum(unsigned char Line,unsigned char Column,unsigned int Number,unsigned char Length)
+void LCD_ShowNum(uint8_t Line,uint8_t Column,unsigned int Number,uint8_t Length)
 {
-	unsigned char i;
+	uint8_t i;
 	LCD_SetCursor(Line,Column);
 	for(i=Length;i>0;i--)
 	{
@@ -157,9 +158,9 @@ void LCD_ShowNum(unsigned char Line,unsigned char Column,unsigned int Number,uns
   * @param  Length 要显示数字的长度，范围：1~5
   * @retval 无
   */
-void LCD_ShowSignedNum(unsigned char Line,unsigned char Column,int Number,unsigned char Length)
+void LCD_ShowSignedNum(uint8_t Line,uint8_t Column,int Number,uint8_t Length)
 {
-	unsigned char i;
+	uint8_t i;
 	unsigned int Number1;
 	LCD_SetCursor(Line,Column);
 	if(Number>=0)
@@ -186,9 +187,9 @@ void LCD_ShowSignedNum(unsigned char Line,unsigned char Column,int Number,unsign
   * @param  Length 要显示数字的长度，范围：1~4
   * @retval 无
   */
-void LCD_ShowHexNum(unsigned char Line,unsigned char Column,unsigned int Number,unsigned char Length)
+void LCD_ShowHexNum(uint8_t Line,uint8_t Column,unsigned int Number,uint8_t Length)
 {
-	unsigned char i,SingleNumber;
+	uint8_t i,SingleNumber;
 	LCD_SetCursor(Line,Column);
 	for(i=Length;i>0;i--)
 	{
@@ -212,9 +213,9 @@ void LCD_ShowHexNum(unsigned char Line,unsigned char Column,unsigned int Number,
   * @param  Length 要显示数字的长度，范围：1~16
   * @retval 无
   */
-void LCD_ShowBinNum(unsigned char Line,unsigned char Column,unsigned int Number,unsigned char Length)
+void LCD_ShowBinNum(uint8_t Line,uint8_t Column,unsigned int Number,uint8_t Length)
 {
-	unsigned char i;
+	uint8_t i;
 	LCD_SetCursor(Line,Column);
 	for(i=Length;i>0;i--)
 	{

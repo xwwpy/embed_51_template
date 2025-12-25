@@ -7,20 +7,19 @@
 #define SER P3_4
 
 // TOOD 需要改进
-unsigned char max_row = 8; // 最大16位
-unsigned int each_frame_live_time = 64; // 每一帧的显示时间 最好是8的倍数
-unsigned int each_interrupt_come_time = 1; // 0.1ms
-unsigned char whether_need_roll = 1; // 当为非0值时说明需要滚动否则不滚动
+uint8_t max_row = 8; // 最大16位
+uint16_t each_frame_live_time = 8; // 每一帧的显示时间 最好是8的倍数 最小是8
+uint16_t each_interrupt_come_time = 1; // 0.1ms
+bit whether_need_roll = 1; // 当为非0值时说明需要滚动否则不滚动
 
-
-unsigned int matrix_code[8] = {0x70, 0x88, 0x44, 0x23, 0x44, 0x88, 0x70, 0x00};
-// unsigned long matrix_code[8] = {0x50080, 0x3093E, 0x1C62A, 0x18E3E, 0x30900, 0x70EAA, 0x3DFBE, 0x30FAA};
+uint16_t matrix_code[8] = {0x70, 0x88, 0x44, 0x23, 0x44, 0x88, 0x70, 0x00};
+// uint32_t matrix_code[8] = {0x50080, 0x3093E, 0x1C62A, 0x18E3E, 0x30900, 0x70EAA, 0x3DFBE, 0x30FAA};
 // 0代表没有点亮 1 代表点亮
 
 // idx 从高位索引0开始计数 max_bits 代表最高有几位
-unsigned char get_idx_val_from_unsigned_int(unsigned long orign, unsigned char idx, unsigned char max_bits){
-	unsigned long res_and = 1;
-	unsigned char i = 0;
+uint8_t get_idx_val_from_unsigned_int(uint32_t orign, uint8_t idx, uint8_t max_bits){
+	uint32_t res_and = 1;
+	uint8_t i = 0;
 	for (;i < max_bits - 1 - idx; i++){
 		res_and <<= 1;
 	}
@@ -28,8 +27,8 @@ unsigned char get_idx_val_from_unsigned_int(unsigned long orign, unsigned char i
 }
 
 
-void _74HC595_WriteByte(unsigned char val) {
-	unsigned char cnt = 0;
+void _74HC595_WriteByte(uint8_t val) {
+	uint8_t cnt = 0;
 	for (;cnt <= 7; cnt++){
 		SER = val & (0x80 >> cnt); // 非零即1 首先传递高位
 		SCK = 1; // 传递上升沿
@@ -39,17 +38,20 @@ void _74HC595_WriteByte(unsigned char val) {
 	RCK = 0; // 清零
 }
 
+void set_whether_roll(bit val) {
+	whether_need_roll = val;
+}
 void column_scan() {
-	static unsigned int cnt = 0;
-	static unsigned char column_idx = 0; // 当前扫描到哪一列
-	static unsigned char frame_idx = 0; // 这个即为每次调用此列扫描时最上层的所在行数的索引
-	unsigned int update_frame_time = (int) (each_frame_live_time / each_interrupt_come_time);
+	static uint16_t cnt = 0;
+	static uint8_t column_idx = 0; // 当前扫描到哪一列
+	static uint8_t frame_idx = 0; // 这个即为每次调用此列扫描时最上层的所在行数的索引
+	uint16_t update_frame_time = (int) (each_frame_live_time / each_interrupt_come_time);
 		
-	unsigned char SER_val = 0; // 传送给74HC595的值
+	uint8_t SER_val = 0; // 传送给74HC595的值
 	// 开始计算当前帧的SER_val值
-	unsigned char i = 0;
-	unsigned char real_row_idx = frame_idx; // 起始行索引是当前的frame_idx
-	unsigned char P0_xor_val = 1;
+	uint8_t i = 0;
+	uint8_t real_row_idx = frame_idx; // 起始行索引是当前的frame_idx
+	uint8_t P0_xor_val = 1;
 
 
 
@@ -101,7 +103,7 @@ void column_scan() {
 }
 
 
-void set_roll_array(unsigned long matrix_source[8]) {
+void set_roll_array(uint32_t matrix_source[8]) {
     uint8_t i = 0;
     for (; i < 8; i++) {
         matrix_code[i] = matrix_source[i];

@@ -1,4 +1,5 @@
 #ifndef __DELAY_H__
 #define __DELAY_H__
-void Delay(unsigned int xms);
+#include "type_def.h"
+void Delay(uint16_t xms);
 #endif
