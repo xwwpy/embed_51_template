@@ -36,17 +36,26 @@ void ConfigUART(unsigned int baud){
 
 void UART_SendByte(unsigned char val)
 {
-	while (byte_is_sending); // 等待上一次数据发送完毕 
 	byte_is_sending = 1; // 设置正在发送数据
 	SBUF = val; // 装载数据
+	while (byte_is_sending); // 等待数据发送完毕 
 }
 
+/**
+ * @brief 增加时间，应该添加到定时器的任务队列中去
+ * 
+ */
 void add_time() {
 	if (byte_is_receiving) {
 		time_after_receive++;
 	}
 }
-
+/**
+ * @brief 检测当前是否接收完毕，只有当之前为接收状态，并且等待的时间超过了
+ * 最大的等待时间，则认为接收完毕
+ * 
+ * @return bit 是否接收完毕
+ */
 bit whether_end_receive() {
 	if (time_after_receive >= max_wait_time && byte_is_receiving) {
 		byte_is_receiving = 0;
@@ -56,7 +65,11 @@ bit whether_end_receive() {
 	return 0;
 }
 
-
+/**
+ * @brief 发送字符串
+ * 
+ * @param str 
+ */
 void UART_SendString(char *str) {
 	while (*str != '\0') {
 		UART_SendByte(*str);
@@ -78,8 +91,8 @@ void UART_Interrupt() interrupt UART0_VECTOR {
 			receive_callback(SBUF); // 调用回调函数
 		}
 		RI = 0; // 必须通过软件进行复位
-		time_after_receive = 0;
-		byte_is_receiving = 1;
+		time_after_receive = 0; // 清零接收间隔时间
+		byte_is_receiving = 1; // 收到数据之后，设置为接收状态
 		return;
 	} else if (TI) { // 如果是发送数据中断
 		if (send_callback != NULL) { // 如果有回调函数
@@ -89,3 +102,54 @@ void UART_Interrupt() interrupt UART0_VECTOR {
 		TI = 0;
 	}
 }
+
+
+// 解析命令参考代码
+uint8_t buffer_capacity = 10; 
+uint8_t buffer[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,};
+char* to_be_check_command[] = {"on", "off"};
+uint8_t buffer_size = 0;
+
+void revceive_callback(int8_t _data) {
+    if (buffer_size + 1 >= buffer_capacity) {
+        return;
+    }
+    buffer[buffer_size] = _data;
+    buffer_size += 1;
+}
+
+void resolve_multi_command() {
+    char current_data[11];
+    uint8_t i = 0;
+    
+    // 正确地将buffer中的数据复制到current_data中
+    for (; i < buffer_size && i < 20; i++) {
+        current_data[i] = buffer[i];
+    }
+    current_data[i] = '\0';
+    buffer_size = 0;
+
+    if (strcmp(current_data, to_be_check_command[0]) == 0) {
+        UART_SendString("ok:led is on\n");
+        P2 = 0;
+    } else if (strcmp(current_data, to_be_check_command[1]) == 0) {
+        UART_SendString("ok:led is off\n");
+        P2 = 0xFF;
+    } else {
+        UART_SendString("error:command not found\n");
+    }
+
+}
+
+
+// Timer0_init_0_1ms();
+    // add_task_timer_0(500, task_0, -1);
+    // // add_task_timer_0(1000, task_1, -1);
+    // add_task_timer_0(10, add_time, -1);
+    // set_UART_RECEIVE_CALLBACK(revceive_callback);
+    // ConfigUART(9600);
+    // while (1) {
+    //     if (whether_end_receive()) {
+    //         resolve_multi_command();
+    //     }
+    // }

@@ -4,7 +4,7 @@
 #define MAX_TASK_NUM 4
 
 typedef struct {
-	uint16_t period; // 多久执行一次 单位ms
+	uint16_t period; // 多久执行一次 单位0.1ms
 	uint16_t current_time; // 当前计数
 	uint8_t enable; // 是否启用
 	int16_t run_times; // 运行次数 -1为无限次
