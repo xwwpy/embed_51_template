@@ -1,12 +1,14 @@
 #include "Atmel/REGX52.H"
 #include "IIC.h"
+// 样板代码
+
+#define SCL P1_1
+#define SDA P1_0
 
 /**
  * @brief 发射起始信号
  * 
  */
-#define SCL P1_1
-#define SDA P1_0
 void IIC_send_initial_info() {
     // 先进入空闲状态
     SCL = 1;
@@ -66,4 +68,5 @@ void IIC_send_stop() {
     SDA = 0; // 先置0 才能有停止信号
     SCL = 1; // 置1进行读取
     SDA = 1; // 发送停止信号
+    
 }
