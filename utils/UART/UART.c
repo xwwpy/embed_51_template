@@ -1,7 +1,4 @@
-#include "REG52.H"
-#include "constants.h"
-#include "null.h"
-#include "utils/UART/UART.h"
+#include "UART.h"
 
 static UART_RECEIVE_CALLBACK receive_callback = NULL;
 

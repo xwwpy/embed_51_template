@@ -1,6 +1,9 @@
 #ifndef __UART_H_
 #define __UART_H_
+#include "REG52.H"
 #include "type_def.h"
+#include "constants.h"
+#include "null.h"
 // #include "string.h"
 typedef void (*UART_SEND_CALLBACK)(uint8_t);
 typedef void (*UART_RECEIVE_CALLBACK)(uint8_t);

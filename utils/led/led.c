@@ -1,18 +1,16 @@
-#include "Atmel/REGX52.H"
-#include "timer.h"
-#include "type_def.h"
+#include "led.h"
 
-#define RCK P3_5
-#define SCK P3_6
-#define SER P3_4
+sbit RCK = P3^5;
+sbit SCK = P3^6;
+sbit SER = P3^4;
 
 // TOOD 需要改进
 uint8_t max_row = 8; // 最大16位
-uint16_t each_frame_live_time = 8; // 每一帧的显示时间 最好是8的倍数 最小是8
+uint16_t each_frame_live_time = 32; // 每一帧的显示时间 最好是8的倍数 最小是8
 uint16_t each_interrupt_come_time = 1; // 0.1ms
 bit whether_need_roll = 1; // 当为非0值时说明需要滚动否则不滚动
-
-uint16_t matrix_code[8] = {0x70, 0x88, 0x44, 0x23, 0x44, 0x88, 0x70, 0x00};
+// 如果想要更高位的显示，需要修改相应的类型定义，除了这里还要对函数进行修改
+uint8_t matrix_code[8] = {0x70, 0x88, 0x44, 0x23, 0x44, 0x88, 0x70, 0x00};
 // uint32_t matrix_code[8] = {0x50080, 0x3093E, 0x1C62A, 0x18E3E, 0x30900, 0x70EAA, 0x3DFBE, 0x30FAA};
 // 0代表没有点亮 1 代表点亮
 
@@ -103,7 +101,7 @@ void column_scan() {
 }
 
 
-void set_roll_array(uint32_t matrix_source[8]) {
+void set_roll_array(uint8_t matrix_source[8]) {
     uint8_t i = 0;
     for (; i < 8; i++) {
         matrix_code[i] = matrix_source[i];
