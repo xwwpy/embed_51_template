@@ -17,7 +17,10 @@
   },
   "targets": {
     "Release": {
-      "excludeList": [],
+      "excludeList": [
+        "utils/IIC",
+        "utils/Lcd1602"
+      ],
       "toolchain": "Keil_C51",
       "compileConfig": {
         "options": ""
