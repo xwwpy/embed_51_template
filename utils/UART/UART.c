@@ -100,6 +100,16 @@ void UART_Interrupt() interrupt UART0_VECTOR {
 	}
 }
 
+/**
+ * @brief 设置UART为最高优先级
+ * 
+ */
+void set_UART_MAX_Proprity() {
+	IPH |= 0x10; 
+    PT1 = 0;
+}
+
+
 
 // 解析命令参考代码
 // uint8_t buffer_capacity = 10; 
