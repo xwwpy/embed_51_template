@@ -28,14 +28,18 @@
       "uploader": "Custom",
       "uploadConfig": {
         "bin": "",
-        "commandLine": "python ./tools/stcflash.py -p COM5 \"${hexFile}\"",
+        "commandLine": "python ./tools/stcflash.py -p COM3 \"${hexFile}\"",
         "eraseChipCommand": ""
       },
       "uploadConfigMap": {},
       "custom_dep": {
         "name": "default",
-        "incList": [],
-        "libList": [],
+        "incList": [
+          "../../softwares/keil_arm/C51/INC"
+        ],
+        "libList": [
+          "../../softwares/keil_arm/C51/LIB"
+        ],
         "sourceDirList": [],
         "defineList": []
       }
