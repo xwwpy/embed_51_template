@@ -1,1 +1,123 @@
 #include "oled.h"
+
+/**
+ * @brief 发射起始信号
+ * 
+ */
+void OLED_IIC_send_initial_info() {
+    // 先进入空闲状态
+    OLED_SCL = 1;
+    OLED_SDA = 1;
+    OLED_SDA = 0; // 发送起始信号
+    OLED_SCL = 0; // 准备发送数据 数据必须在低电平期间准备
+}
+
+void OLED_IIC_send_byte(uint8_t _data) {
+    uint8_t i;
+    for (i = 8; i > 0; i--) {
+        // IIC规定发送一个字节的数据的时候，从高到低发送
+        uint8_t current_send_bit = ((1 << (i - 1)) & _data) > 0 ? 1: 0;
+        OLED_SDA = current_send_bit; // 发送一个数据位
+        OLED_SCL = 1; // 置1进行读取
+        OLED_SCL = 0; // 置0准备下一位数据
+    }
+}
+
+bit OLED_IIC_receive_ack() {
+    bit ack;
+    OLED_SDA = 1; // 释放SDA数据线
+    OLED_SCL = 1; // 置1进行读取
+    ack = OLED_SDA; // 读取确认信号
+    OLED_SCL = 0; // 置0准备下位数据
+    return ack;
+}
+
+uint8_t OLED_IIC_receive_byte() {
+    uint8_t i;
+    uint8_t _data = 0;
+    uint8_t cur_data;
+    OLED_SDA = 1; // 释放SDA数据线
+    for (i = 8; i > 0; i--) {
+        OLED_SCL = 1; // 置1进行读取
+        cur_data = OLED_SDA;
+        _data |= (cur_data << (i - 1)); // 读取一个数据位
+        OLED_SCL = 0; // 置0准备下位数据
+    }
+    return _data;
+}
+
+void OLED_IIC_send_ack(bit ack) {
+    OLED_SDA = ack; // 发送ACK
+    OLED_SCL = 1; // 置1进行读取
+    OLED_SCL = 0; // 置0准备下位数据
+}
+
+void OLED_IIC_send_stop() {
+    OLED_SDA = 0; // 先置0 才能有停止信号
+    OLED_SCL = 1; // 置1进行读取
+    OLED_SDA = 1; // 发送停止信号
+    
+}
+
+
+void oled_init() {
+    uint8_t init_command[] = {
+        0xAE, // 关闭显示
+        0xC8, // 设置行重映射
+        0xA1, // 设置列重映射
+        0x8D, 0x14, // 启用充电泵
+        0xAF // 打开显示
+    };
+    oled_write_command(init_command, 6);
+    clear_oled();
+}
+
+void oled_write_data(uint8_t* bytes, uint8_t length) {
+    OLED_IIC_send_initial_info();
+    OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
+    OLED_IIC_receive_ack(); // 接收ACK
+    OLED_IIC_send_byte(OLED_DATA_CONTINUE_MODE); // 发送控制指令 co = 0, D/C# = 1
+    OLED_IIC_receive_ack(); // 接收ACK
+    while (length--) {
+        OLED_IIC_send_byte(*bytes);
+        OLED_IIC_receive_ack(); // 接收ACK
+        bytes++;
+    }
+    OLED_IIC_send_stop();
+}
+
+void oled_write_command(uint8_t* command, uint8_t length) {
+    OLED_IIC_send_initial_info();
+    OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
+    OLED_IIC_receive_ack(); // 接收ACK
+    OLED_IIC_send_byte(OLED_COMMAND_CONTINUE_MODE);
+    OLED_IIC_receive_ack(); // 接收ACK
+    while (length--) {
+        OLED_IIC_send_byte(*command);
+        OLED_IIC_receive_ack(); // 接收ACK
+        command++;
+    }
+    OLED_IIC_send_stop();
+}
+
+void clear_oled() {
+    fill_oled(0);
+}
+
+
+void fill_oled(bit val) {
+    uint16_t length = 128 * 8;
+    uint8_t cmds[2] = {0x20, 0x00}; // 设置寻址方式为水平寻址
+    oled_write_command(cmds, 2); // 发送命令设置寻址方式
+    // 执行填充操作
+    OLED_IIC_send_initial_info();
+    OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
+    OLED_IIC_receive_ack(); // 接收ACK
+    OLED_IIC_send_byte(OLED_DATA_CONTINUE_MODE); // 发送控制指令 co = 0, D/C# = 1
+    OLED_IIC_receive_ack(); // 接收ACK
+    while (length--) {
+        OLED_IIC_send_byte(val ? 0xff : 0x00);
+        OLED_IIC_receive_ack(); // 接收ACK
+    }
+    OLED_IIC_send_stop();
+}

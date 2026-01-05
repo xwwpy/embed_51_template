@@ -3,6 +3,7 @@
 #include "REG52.H"
 #include "type_def.h"
 #include "Delay.h"
+#include "IIC.h"
 // void IIC_send_initial_info();
 // void IIC_send_byte(uint8_t _data);
 // bit IIC_receive_ack();
