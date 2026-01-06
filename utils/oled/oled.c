@@ -62,11 +62,11 @@ void OLED_IIC_send_stop() {
 
 void oled_init() {
     uint8_t init_command[] = {
-        0xAE, // 关闭显示
-        0xC8, // 设置行重映射
-        0xA1, // 设置列重映射
-        0x8D, 0x14, // 启用充电泵
-        0xAF // 打开显示
+        OLED_DISPLAY_OFF, // 关闭显示
+        OLED_SET_ROW_REVERSE_SCAN_DIRECTION, // 设置行重映射
+        OLED_SET_COLUMN_REMAP_REMAP, // 设置列重映射
+        OLED_CHARGE_PUMP_ENABLE, // 启用充电泵 两个命令
+        OLED_DISPLAY_ON // 打开显示
     };
     oled_write_command(init_command, 6);
     clear_oled();
@@ -120,4 +120,76 @@ void fill_oled(bit val) {
         OLED_IIC_receive_ack(); // 接收ACK
     }
     OLED_IIC_send_stop();
+}
+
+void oled_set_column_address(uint8_t start, uint8_t end) {
+    // TODO 检查参数合法性
+    uint8_t cmds[3] = {OLED_SET_COLUMN_ADDRESS, 0, 0};
+    cmds[1] = start;
+    cmds[2] = end;
+    oled_write_command(cmds, 3);
+}
+
+void oled_set_page_address(uint8_t start, uint8_t end) {
+    // TODO 检查参数合法性
+    uint8_t cmds[3] = {OLED_SET_PAGE_ADDRESS, 0, 0};
+    cmds[1] = start;
+    cmds[2] = end;
+    oled_write_command(cmds, 3);
+}
+
+void oled_set_column_start_address_higher_nibble(uint8_t col) {
+    uint8_t cmd = 0x10 | (col & 0x07);
+    oled_write_command(&cmd, 1);
+}
+
+void oled_set_column_start_address_lower_nibble(uint8_t col) {
+    uint8_t cmd = 0x00 | (col & 0x0F);
+    oled_write_command(&cmd, 1);
+}
+
+void oled_set_column_remap(uint8_t remap) {
+    uint8_t cmd;
+    if (remap == 0) {
+        cmd = OLED_SET_COLUMN_REMAP_DEFAULT;
+    } else {
+        cmd = OLED_SET_COLUMN_REMAP_REMAP;
+    }
+    oled_write_command(&cmd, 1);
+}
+
+void oled_set_row_scan_direction(uint8_t remap) {
+    uint8_t cmd;
+    if (remap == 0) {
+        cmd = OLED_SET_ROW_SCAN_DEFAULT_DIRECTION;
+    } else {
+        cmd = OLED_SET_ROW_REVERSE_SCAN_DIRECTION;
+    }
+    oled_write_command(&cmd, 1);
+}
+
+void oled_set_display_mod(uint8_t mode) {
+    uint8_t cmd;
+    if (mode == 0) {
+        cmd = OLED_SET_DISPLAY_MODE_DEFAULT;
+    } else {
+        cmd = OLED_SET_DISPLAY_MODE_REVERSE;
+    }
+    oled_write_command(&cmd, 1);
+}
+
+
+void oled_display_on() {
+    uint8_t cmd = OLED_DISPLAY_ON;
+    oled_write_command(&cmd, 1);
+}
+
+void oled_display_off() {
+    uint8_t cmd = OLED_DISPLAY_OFF;
+    oled_write_command(&cmd, 1);
+}
+
+void oled_enable_charge_pump() {
+    uint8_t cmds[2] = {OLED_CHARGE_PUMP_ENABLE};
+    oled_write_command(cmds, 2);
 }

@@ -39,18 +39,8 @@
 // }
 
 
-uint8_t flag = 0;
-
-void reverse_oled() {
-    fill_oled(flag);
-    flag = !flag;
-}
-
-
 void main() {
     oled_init();
-    Timer0_init_0_1ms();
-    add_task_timer_0(10000, reverse_oled, -1);
     while (1) {
         // Ö÷Ñ­»·
     }
