@@ -17,6 +17,8 @@
 #define OLED_VERTICAL_ADDRESSING_MODE 0x01 // 垂直寻址模式
 #define OLED_PAGE_ADDRESSING_MODE 0x02 // 页寻址模式
 
+void oled_set_addressing_mode(uint8_t mode);
+
 
 // 设置列起始和结束位置命令 仅当处于水平或垂直寻址模式下有效
 #define OLED_SET_COLUMN_ADDRESS 0x21 // 前置命令
@@ -28,9 +30,14 @@ void oled_set_column_address(uint8_t start, uint8_t end);
 #define OLED_SET_PAGE_ADDRESS 0x22 // 前置命令
 // 0-7 页地址 所以仅数据的后三位有效
 void oled_set_page_address(uint8_t start, uint8_t end);
+
+
 // 设置列起始位置命令 仅当处于页寻址模式下有效
 void oled_set_column_start_address_lower_nibble(uint8_t col); // 设置列起始地址低四位 0000_x3_x2_x1_x0
 void oled_set_column_start_address_higher_nibble(uint8_t col); // 设置列起始地址高三位 0001_0_x2_x1_x0
+
+// 设置起始页地址命令 仅当处于页寻址模式下有效
+void oled_set_start_page_address(uint8_t page); // 设置起始页地址 0b1011_0x2x1x0 页地址 0-7
 
 // 设置列的重映射（这里指的是GDDRAM的bit与屏幕像素的对应关系）默认情况下column address 0 映射到 SEG0（此时是相反的） 如果设置了重映射 则 column address 0 映射到 SEG127（此时就是对应的）
 // remap为0时不重映射 其余重映射
@@ -67,7 +74,7 @@ void oled_display_off();
 void oled_enable_charge_pump(); // 启用充电泵 顺序参考文档
 
 
-#define OLED_DEFAULT_ROW_SIZE 16 // 默认的字符高度
+#define OLED_DEFAULT_ROW_SIZE 16 // 默认的字符高度 必须是8的倍数
 #define OLED_DEFAULT_COLUMN_SIZE 8 // 默认的字符宽度
 #define OLED_MAX_ROW 64 // OLED 最大行数
 #define OLED_MAX_COLUMN 128 // OLED 最大列数
