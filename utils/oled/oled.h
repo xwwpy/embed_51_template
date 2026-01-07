@@ -40,6 +40,8 @@ void oled_set_page_address(uint8_t start, uint8_t end);
 void oled_set_column_start_address_lower_nibble(uint8_t col); // 设置列起始地址低四位 0000_x3_x2_x1_x0
 void oled_set_column_start_address_higher_nibble(uint8_t col); // 设置列起始地址高三位 0001_0_x2_x1_x0
 
+void oled_set_page_address_start_column_and_page(uint8_t page, uint8_t col); // 设置页地址和起始列地址 页寻址模式下有效
+void oled_set_page_address_start_column(uint8_t col); // 仅当处于页寻址模式下有效 设置起始列地址
 // 设置起始页地址命令 仅当处于页寻址模式下有效
 void oled_set_start_page_address(uint8_t page); // 设置起始页地址 0b1011_0x2x1x0 页地址 0-7
 
@@ -109,7 +111,11 @@ void oled_init();
 void clear_oled();
 void fill_oled(bit val);
 void fill_oled_with_char(uint8_t chr, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y, uint8_t mode);
-void oled_default_write_char(uint8_t chr, uint8_t p_x, uint8_t p_y);
+void oled_default_show_char(uint8_t chr, uint8_t p_x, uint8_t p_y);
 void oled_write_datas(uint8_t* bytes, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y);
 uint8_t* get_char_data_pointer(uint8_t chr);
+void oled_default_show_string_with_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_default_show_string_with_no_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_default_show_string_with_cut_better(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_default_show_string_with_no_cut_better(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
 #endif // !__OLED_H__
