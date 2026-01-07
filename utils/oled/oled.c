@@ -212,8 +212,8 @@ void oled_enable_charge_pump() {
  * @param bytes 数据指针
  * @param r_len 行数
  * @param c_len 列数
- * @param start_p_x 起始列
- * @param start_p_y 起始行
+ * @param start_p_x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param start_p_y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
  */
 void oled_write_datas(uint8_t* bytes, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y) {
     // 设置列地址和页地址
@@ -225,26 +225,89 @@ void oled_write_datas(uint8_t* bytes, uint8_t r_len, uint8_t c_len, uint8_t star
 /**
  * @brief 按默认的字符大小进行显示字符 适用于水平寻址模式和垂直寻址模式 stable
  * @param c 字符
- * @param p_x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE)
- * @param p_y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE)
+ * @param p_x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param p_y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
  */
-void oled_default_write_char(uint8_t chr, uint8_t p_y, uint8_t p_x) {
+void oled_default_show_char(uint8_t chr, uint8_t p_x, uint8_t p_y) {
     uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
-    uint8_t char_bytes[16] = {
-        0x00,0x0C,0x12,0x24,0x24,0x12,0x0C,0x00,0x00,0x06,0x09,0x12,0x12,0x09,0x06,0x00,
+     uint8_t test[16] = {
+        0x00,0x00,0xFC,0x00,0x00,0xFC,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x01,0x00,0x00,
     };
     // 设置寻址方式为水平寻址模式
     oled_set_addressing_mode(OLED_HORIZONTAL_ADDRESSING_MODE);
     // 设置列地址和页地址
     oled_set_column_address(p_x * OLED_DEFAULT_COLUMN_SIZE, p_x * OLED_DEFAULT_COLUMN_SIZE + OLED_DEFAULT_COLUMN_SIZE - 1);
     oled_set_page_address(p_y * default_char_page_size, p_y * default_char_page_size + default_char_page_size - 1);
-    oled_write_data(char_bytes, OLED_DEFAULT_COLUMN_SIZE * default_char_page_size);
+    // oled_write_data(get_char_data_pointer(chr), OLED_DEFAULT_COLUMN_SIZE * default_char_page_size);
+    // test
+    oled_write_data(test, OLED_DEFAULT_COLUMN_SIZE * default_char_page_size);
 }
 
 
+/**
+ * @brief 在指定位置显示字符串 如果超出屏幕列的范围则截断 stable
+ * 
+ * @param x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param str 字符串指针
+ * @param len 字符串长度 不包含结束符
+ */
+void oled_default_show_string_with_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len) {
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    // 计算需要占用的page 和 column
+    if (x + len > max_col) {
+        len = max_col - x; // 得到截断之后的长度
+    }
+    while (len--) {
+        oled_default_show_char(*str++, x++, y);
+    }
+    
+}
+
+/**
+ * @brief 在指定位置显示字符串 超出屏幕列的范围则换行 stable
+ * 
+ * @param x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param str 字符串指针
+ * @param len 字符串长度 不包含结束符
+ */
+void oled_default_show_string_with_no_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len) {
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t original_len = len;
+    uint8_t i = 0;
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    // 计算需要占用的page 和 column
+    if (x + len > max_col) {
+        len = max_col - x; // 得到截断之后的长度
+    }
+    
+    for (; i < len; i++) {
+        oled_default_show_char(*str, x++, y);
+        str += 1;
+    }
+    if (len < original_len) {
+        oled_default_show_string_with_no_cut(0, y + 1, str, original_len - len); // 递归调用 实现换行
+    }
+}
+
 // TODO 实现字符数据获取函数
 uint8_t* get_char_data_pointer(uint8_t chr) {
-    
     return NULL;
 }
 
@@ -254,8 +317,8 @@ uint8_t* get_char_data_pointer(uint8_t chr) {
  * @param c 填充的字符
  * @param r_len 行数
  * @param c_len 列数
- * @param start_p_x 起始列
- * @param start_p_y 起始行
+ * @param start_p_x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param start_p_y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
  */
 void fill_oled_with_char(uint8_t chr, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y, uint8_t mode) {
     uint16_t length = c_len * r_len;
