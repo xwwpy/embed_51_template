@@ -1,6 +1,7 @@
 #include "oled.h"
 #include "eeprom.h"
-// -32就可以得到对应的字符在数组中的位置
+#include "string.h"
+// -32就可以得到对应的字符在数组中的位置 适用于水平和页寻址模式
 code const uint8_t OLED_Font[][16] =
     {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -420,6 +421,21 @@ void oled_set_start_page_address(uint8_t page) {
     oled_write_command(&cmd, 1);
 }
 
+void oled_set_page_address_start_column_and_page(uint8_t page, uint8_t col) {
+    uint8_t cmds[3];
+    cmds[0] = 0xB0 | (page & 0x07); // 设置页地址
+    cmds[1] = 0x00 | (col & 0x0F); // 设置低4位列地址
+    cmds[2] = 0x10 | (col & 0x07); // 设置高3位列地址
+    oled_write_command(cmds, 3);
+}
+
+void oled_set_page_address_start_column(uint8_t col) {
+    uint8_t cmds[2];
+    cmds[1] = 0x00 | (col & 0x0F); // 设置低4位列地址
+    cmds[2] = 0x10 | (col & 0x07); // 设置高3位列地址
+    oled_write_command(cmds, 2);
+}
+
 void oled_set_column_start_address_lower_nibble(uint8_t col) {
     uint8_t cmd = 0x00 | (col & 0x0F);
     oled_write_command(&cmd, 1);
@@ -588,7 +604,7 @@ void oled_default_show_string_with_no_cut(uint8_t x, uint8_t y, uint8_t* str, ui
     }
 }
 /**
- * @brief 基于页寻址的字符串显示优化版 如果超出屏幕列的范围则截断 todo
+ * @brief 基于页寻址的字符串显示优化版 如果超出屏幕列的范围则截断 stable
  * 
  * @param x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
  * @param y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
@@ -596,22 +612,88 @@ void oled_default_show_string_with_no_cut(uint8_t x, uint8_t y, uint8_t* str, ui
  * @param len 字符串长度 不包含结束符
  */
 void oled_default_show_string_with_cut_better(uint8_t x, uint8_t y, uint8_t *str, uint8_t len) {
-
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t i = 0;
+    uint8_t j = 0;
+    uint8_t* iter_str = str;
+    oled_set_addressing_mode(OLED_PAGE_ADDRESSING_MODE); // 设置为页寻址模式
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    // 计算需要占用的page 和 column
+    if (x + len > max_col) {
+        len = max_col - x; // 得到截断之后的长度
+    }
+    oled_set_page_address_start_column(x * OLED_DEFAULT_COLUMN_SIZE);
+    for (; i < default_char_page_size; i++) {
+        oled_set_start_page_address(y * default_char_page_size + i); // 设置部分页地址
+        for (; j < len; j++) {
+            oled_write_data(get_char_data_pointer(*iter_str) + i * OLED_DEFAULT_COLUMN_SIZE, OLED_DEFAULT_COLUMN_SIZE);
+            iter_str += 1;
+        }
+        j = 0;
+        iter_str = str; // 重置字符串指针
+    }
 }
 
 /**
- * @brief 基于页寻址的字符串显示优化版 如果超出屏幕列的范围则换行 todo
- * 
+ * @brief 基于页寻址的字符串显示优化版 如果超出屏幕列的范围则换行 stable
+ * 如果字符串的长度超过了屏幕最大的显示范围，由于溢出的原因，会从第一行第一列进行覆盖显示
  * @param x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
  * @param y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
  * @param str 字符串指针
  * @param len 字符串长度 不包含结束符
  */
 void oled_default_show_string_with_no_cut_better(uint8_t x, uint8_t y, uint8_t *str, uint8_t len) {
-
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t i = 0;
+    uint8_t j = 0;
+    uint8_t* iter_str;
+    uint8_t original_len = len;
+    uint8_t display_len = 0;
+    oled_set_addressing_mode(OLED_PAGE_ADDRESSING_MODE); // 设置为页寻址模式
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    oled_set_page_address_start_column(x * OLED_DEFAULT_COLUMN_SIZE);
+    while (len != 0) {
+        
+        if (x + len > max_col) {
+            len = max_col - x; // 得到截断之后的长度
+        }
+        for (i = 0; i < default_char_page_size; i++) {
+            if (len < max_col) { 
+                // 如果列数小于最大列数 则在显示这一行字符的除第一部分以外的字符时 需要将起始列设置为0 必须在下面的循环之前执行
+                oled_set_page_address_start_column_and_page(y * default_char_page_size + i, 0);
+            } else {
+                oled_set_start_page_address(y * default_char_page_size + i); // 设置部分页地址
+            }
+            iter_str = str; // 重置字符串指针
+            for (j = 0; j < len; j++) {
+                oled_write_data(get_char_data_pointer(*iter_str) + i * OLED_DEFAULT_COLUMN_SIZE, OLED_DEFAULT_COLUMN_SIZE);
+                iter_str += 1;
+            }
+        }
+        // 换行
+        display_len += len;
+        str += len;
+        len = original_len - display_len;
+        y += 1;
+        x = 0;
+    }
 }
 
-// TODO 实现字符数据获取函数
+// 实现字符数据获取函数 stable
 uint8_t* get_char_data_pointer(uint8_t chr) {
     return OLED_Font[chr - 32];
 }

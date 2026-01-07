@@ -49,7 +49,7 @@ void main() {
     //         oled_default_write_char('A', j, i);
     //     }
     // }
-    oled_default_show_string_with_no_cut(0, 0, "hello pig brother!", 18);
+    oled_default_show_string_with_no_cut_better(0, 0, "He2llo pig brother! brother brother!sadsadsadsadsadsadsadsadsad!1", 64);
     // oled_display_on();
     Delay(1000);
     oled_display_off();

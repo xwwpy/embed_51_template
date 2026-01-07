@@ -40,6 +40,8 @@ void oled_set_page_address(uint8_t start, uint8_t end);
 void oled_set_column_start_address_lower_nibble(uint8_t col); // 设置列起始地址低四位 0000_x3_x2_x1_x0
 void oled_set_column_start_address_higher_nibble(uint8_t col); // 设置列起始地址高三位 0001_0_x2_x1_x0
 
+void oled_set_page_address_start_column_and_page(uint8_t page, uint8_t col); // 设置页地址和起始列地址 页寻址模式下有效
+void oled_set_page_address_start_column(uint8_t col); // 仅当处于页寻址模式下有效 设置起始列地址
 // 设置起始页地址命令 仅当处于页寻址模式下有效
 void oled_set_start_page_address(uint8_t page); // 设置起始页地址 0b1011_0x2x1x0 页地址 0-7
 
