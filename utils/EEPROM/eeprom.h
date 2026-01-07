@@ -3,12 +3,6 @@
 #include "REG52.H"
 #include "type_def.h"
 #include "Delay.h"
-// void IIC_send_initial_info();
-// void IIC_send_byte(uint8_t _data);
-// bit IIC_receive_ack();
-// uint8_t IIC_receive_byte();
-// void IIC_send_ack(bit ack);
-// void IIC_send_stop();
 /**
  * @brief 发送多个字节
  * 

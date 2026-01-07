@@ -2,6 +2,10 @@
 #define __OLED_H__
 #include "REG52.H"
 #include "type_def.h"
+#include "null.h"
+// 注意在GDDRAM中的每一页的每一个字节是从低位到高位排列
+
+
 #define OLED_ADDRESS 0x78 // OLED 设备地址
 // OLED 控制命令
 #define OLED_DATA_CONTINUE_MODE 0x40 // Co = 0, D/C# = 1 连续数据模式
@@ -76,7 +80,7 @@ void oled_enable_charge_pump(); // 启用充电泵 顺序参考文档
 
 #define OLED_DEFAULT_ROW_SIZE 16 // 默认的字符高度 必须是8的倍数
 #define OLED_DEFAULT_COLUMN_SIZE 8 // 默认的字符宽度
-#define OLED_MAX_ROW 64 // OLED 最大行数
+#define OLED_MAX_PAGE 8 // OLED 最大页数
 #define OLED_MAX_COLUMN 128 // OLED 最大列数
 
 sbit OLED_SCL = P1^7;
@@ -104,4 +108,8 @@ void oled_write_command(uint8_t* command, uint8_t length);
 void oled_init();
 void clear_oled();
 void fill_oled(bit val);
+void fill_oled_with_char(uint8_t chr, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y, uint8_t mode);
+void oled_default_write_char(uint8_t chr, uint8_t p_x, uint8_t p_y);
+void oled_write_datas(uint8_t* bytes, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y);
+uint8_t* get_char_data_pointer(uint8_t chr);
 #endif // !__OLED_H__

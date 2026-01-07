@@ -1,5 +1,5 @@
 #include "oled.h"
-
+#include "eeprom.h"
 /**
  * @brief 发射起始信号
  * 
@@ -93,20 +93,11 @@ void clear_oled() {
 
 
 void fill_oled(bit val) {
-    uint16_t length = 128 * 8;
-    // 设置寻址方式为垂直寻址
-    oled_set_addressing_mode(OLED_VERTICAL_ADDRESSING_MODE);
-    // 执行填充操作
-    OLED_IIC_send_initial_info();
-    OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
-    OLED_IIC_receive_ack(); // 接收ACK
-    OLED_IIC_send_byte(OLED_DATA_CONTINUE_MODE); // 发送控制指令 co = 0, D/C# = 1
-    OLED_IIC_receive_ack(); // 接收ACK
-    while (length--) {
-        OLED_IIC_send_byte(val ? 0xff : 0x00);
-        OLED_IIC_receive_ack(); // 接收ACK
+    if (val) {
+        fill_oled_with_char(0xff, OLED_MAX_PAGE, OLED_MAX_COLUMN, 0, 0, OLED_HORIZONTAL_ADDRESSING_MODE);
+    } else {
+        fill_oled_with_char(0x00, OLED_MAX_PAGE, OLED_MAX_COLUMN, 0, 0, OLED_HORIZONTAL_ADDRESSING_MODE);
     }
-    OLED_IIC_send_stop();
 }
 
 void oled_set_addressing_mode(uint8_t mode) {
@@ -147,6 +138,10 @@ void oled_set_column_start_address_lower_nibble(uint8_t col) {
     oled_write_command(&cmd, 1);
 }
 
+/**
+ * @brief 设置列 remap stable
+ * @param remap 0: 正向 1: 反向
+ */
 void oled_set_column_remap(uint8_t remap) {
     uint8_t cmd;
     if (remap == 0) {
@@ -157,6 +152,10 @@ void oled_set_column_remap(uint8_t remap) {
     oled_write_command(&cmd, 1);
 }
 
+/**
+ * @brief 设置行扫描方向 stable
+ * @param remap 0: 正向 1: 反向
+ */
 void oled_set_row_scan_direction(uint8_t remap) {
     uint8_t cmd;
     if (remap == 0) {
@@ -167,6 +166,10 @@ void oled_set_row_scan_direction(uint8_t remap) {
     oled_write_command(&cmd, 1);
 }
 
+/**
+ * @brief 设置显示模式 stable
+ * @param mode 0: 正常显示 1: 反色显示
+ */
 void oled_set_display_mod(uint8_t mode) {
     uint8_t cmd;
     if (mode == 0) {
@@ -177,17 +180,27 @@ void oled_set_display_mod(uint8_t mode) {
     oled_write_command(&cmd, 1);
 }
 
-
+/**
+ * @brief 打开显示屏 stable
+ * 
+ */
 void oled_display_on() {
     uint8_t cmd = OLED_DISPLAY_ON;
     oled_write_command(&cmd, 1);
 }
-
+/**
+ * @brief 关闭显示屏 stable
+ * 
+ */
 void oled_display_off() {
     uint8_t cmd = OLED_DISPLAY_OFF;
     oled_write_command(&cmd, 1);
 }
 
+/**
+ * @brief 启用充电泵 stable
+ * 
+ */
 void oled_enable_charge_pump() {
     uint8_t cmds[2] = {OLED_CHARGE_PUMP_ENABLE};
     oled_write_command(cmds, 2);
@@ -195,7 +208,7 @@ void oled_enable_charge_pump() {
 
 
 /**
- * @brief 批量写入数据 只适用于水平寻址模式和垂直寻址模式
+ * @brief 批量写入数据 只适用于水平寻址模式和垂直寻址模式 stable
  * @param bytes 数据指针
  * @param r_len 行数
  * @param c_len 列数
@@ -210,15 +223,64 @@ void oled_write_datas(uint8_t* bytes, uint8_t r_len, uint8_t c_len, uint8_t star
 }
 
 /**
- * @brief 默认字符写入 适用于水平寻址模式和垂直寻址模式
+ * @brief 按默认的字符大小进行显示字符 适用于水平寻址模式和垂直寻址模式 stable
  * @param c 字符
- * @param p_x 显示的起始列
- * @param p_y 显示的起始行
+ * @param p_x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE)
+ * @param p_y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE)
  */
-void oled_default_write_char(uint8_t chr, uint8_t p_x, uint8_t p_y) {
-    
+void oled_default_write_char(uint8_t chr, uint8_t p_y, uint8_t p_x) {
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t char_bytes[16] = {
+        0x00,0x0C,0x12,0x24,0x24,0x12,0x0C,0x00,0x00,0x06,0x09,0x12,0x12,0x09,0x06,0x00,
+    };
+    // 设置寻址方式为水平寻址模式
+    oled_set_addressing_mode(OLED_HORIZONTAL_ADDRESSING_MODE);
+    // 设置列地址和页地址
+    oled_set_column_address(p_x * OLED_DEFAULT_COLUMN_SIZE, p_x * OLED_DEFAULT_COLUMN_SIZE + OLED_DEFAULT_COLUMN_SIZE - 1);
+    oled_set_page_address(p_y * default_char_page_size, p_y * default_char_page_size + default_char_page_size - 1);
+    oled_write_data(char_bytes, OLED_DEFAULT_COLUMN_SIZE * default_char_page_size);
 }
 
+
+// TODO 实现字符数据获取函数
+uint8_t* get_char_data_pointer(uint8_t chr) {
+    
+    return NULL;
+}
+
+
+/**
+ * @brief 批量填充字符 适用于水平寻址模式和垂直寻址模式 stable
+ * @param c 填充的字符
+ * @param r_len 行数
+ * @param c_len 列数
+ * @param start_p_x 起始列
+ * @param start_p_y 起始行
+ */
+void fill_oled_with_char(uint8_t chr, uint8_t r_len, uint8_t c_len, uint8_t start_p_x, uint8_t start_p_y, uint8_t mode) {
+    uint16_t length = c_len * r_len;
+    // 设置寻址方式
+    oled_set_addressing_mode(mode);
+    // 设置列地址和页地址
+    oled_set_column_address(start_p_x, start_p_x + c_len - 1);
+    oled_set_page_address(start_p_y, start_p_y + r_len - 1);
+    // 执行填充操作
+    OLED_IIC_send_initial_info();
+    OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
+    OLED_IIC_receive_ack(); // 接收ACK
+    OLED_IIC_send_byte(OLED_DATA_CONTINUE_MODE); // 发送控制指令 co = 0, D/C# = 1
+    OLED_IIC_receive_ack(); // 接收ACK
+    while (length--) {
+        OLED_IIC_send_byte(chr);
+        OLED_IIC_receive_ack(); // 接收ACK
+    }
+    OLED_IIC_send_stop();
+}
+
+/**
+ * @brief 初始化OLED stable
+ * 
+ */
 void oled_init() {
     uint8_t init_command[] = {
         OLED_DISPLAY_OFF, // 关闭显示

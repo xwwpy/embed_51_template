@@ -1,10 +1,11 @@
-#include "REG52.H"
+// #include "REG52.H"
 // #include "type_def.h"
 // #include "UART.h"
 // #include "led.h"
 // #include "EEPROM.h"
-#include "timer.h"
+// #include "timer.h"
 #include "oled.h"
+#include "Delay.h"
 // void callback(uint8_t _data) {
 //     set_whether_roll(_data);
 // }
@@ -40,7 +41,23 @@
 
 
 void main() {
+    uint8_t i = 0;
+    uint8_t j = 0;
     oled_init();
+    for (; j < 4; j++) {
+        for (i = 0; i < 16; i++) {
+            oled_default_write_char('A', j, i);
+        }
+    }
+    // oled_display_on();
+    Delay(1000);
+    oled_display_off();
+    Delay(1000);
+    oled_display_on();
+    Delay(1000);
+    oled_set_display_mod(1);
+    Delay(1000);
+    oled_set_display_mod(0);
     while (1) {
         // Ö÷Ñ­»·
     }
