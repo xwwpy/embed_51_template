@@ -114,4 +114,6 @@ void oled_write_datas(uint8_t* bytes, uint8_t r_len, uint8_t c_len, uint8_t star
 uint8_t* get_char_data_pointer(uint8_t chr);
 void oled_default_show_string_with_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
 void oled_default_show_string_with_no_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_default_show_string_with_cut_better(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_default_show_string_with_no_cut_better(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
 #endif // !__OLED_H__
