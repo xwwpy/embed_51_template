@@ -19,7 +19,10 @@
     "Release": {
       "excludeList": [
         "utils/Lcd1602",
-        "utils/IIC"
+        "utils/IIC",
+        "utils/led",
+        "utils/timer",
+        "utils/UART"
       ],
       "toolchain": "Keil_C51",
       "compileConfig": {
