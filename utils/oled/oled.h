@@ -3,6 +3,7 @@
 #include "REG52.H"
 #include "type_def.h"
 #include "null.h"
+#include "math_utils.h"
 // 注意在GDDRAM中的每一页的每一个字节是从低位到高位排列
 
 
@@ -118,4 +119,8 @@ void oled_default_show_string_with_cut(uint8_t x, uint8_t y, uint8_t* str, uint8
 void oled_default_show_string_with_no_cut(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
 void oled_default_show_string_with_cut_better(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
 void oled_default_show_string_with_no_cut_better(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_default_show_number_with_cut(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
+void oled_default_show_number_with_no_cut(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
+void oled_default_show_number_with_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
+void oled_default_show_number_with_no_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
 #endif // !__OLED_H__

@@ -625,8 +625,9 @@ void oled_default_show_string_with_cut(uint8_t x, uint8_t y, uint8_t* str, uint8
     if (x + len > max_col) {
         len = max_col - x; // 得到截断之后的长度
     }
-    while (len--) {
+    while (len) {
         oled_default_show_char(*str++, x++, y);
+        len--;
     }
     
 }
@@ -745,6 +746,141 @@ void oled_default_show_string_with_no_cut_better(uint8_t x, uint8_t y, uint8_t *
         y += 1; // 换行
         x = 0; // 重置列地址
 
+    }
+}
+/**
+ * @brief 显示十进制数 stable
+ * 超出屏幕列的范围则截断
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param num 要显示的数字 最大值为2147483647
+ * @param len 要显示的数字的长度
+ */
+void oled_default_show_number_with_cut(uint8_t x, uint8_t y, uint32_t num, uint8_t len) {
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    // 计算需要占用的page 和 column
+    if (x + len > max_col) {
+        len = max_col - x; // 得到截断之后的长度
+    }
+    while (len) {
+        oled_default_show_char((uint8_t) ((num / pow(10, len - 1)) % 10) + 48, x++, y);
+        len--;
+    }
+}
+
+/**
+ * @brief 显示十进制数 stable
+ * 显示的数字长度超出屏幕列的范围则换行
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param num 要显示的数字 2147483647
+ * @param len 要显示的数字的长度
+ */
+void oled_default_show_number_with_no_cut(uint8_t x, uint8_t y, uint32_t num, uint8_t len) {
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t original_len = len;
+    uint8_t i = 1;
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    // 计算需要占用的page 和 column
+    if (x + len > max_col) {
+        len = max_col - x; // 得到截断之后的长度
+    }
+    
+    for (; i <= len; i++) {
+        oled_default_show_char((uint8_t) ((num / pow(10, original_len - i)) % 10) + 48, x++, y);
+    }
+    if (len < original_len) {
+        oled_default_show_number_with_no_cut(0, y + 1, num, original_len - len); // 递归调用 实现换行
+    }
+}
+
+/**
+ * @brief 显示十进制数 使用页寻址模式 stable
+ * 显示的数字长度超出屏幕列的范围则截断
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param num 要显示的数字 2147483647
+ * @param len 要显示的数字的长度
+ */
+void oled_default_show_number_with_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len) { 
+    uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t original_len = len;
+    uint8_t i = 0;
+    uint8_t j = 0;
+    oled_set_addressing_mode(OLED_PAGE_ADDRESSING_MODE); // 设置为页寻址模式
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    // 计算需要占用的page 和 column
+    if (x + len > max_col) {
+        len = max_col - x; // 得到截断之后的长度
+    }
+    oled_set_page_address_start_column(x * OLED_DEFAULT_COLUMN_SIZE);
+    for (; i < default_char_page_size; i++) {
+        oled_set_page_address_start_column_and_page(y * default_char_page_size + i, x * OLED_DEFAULT_COLUMN_SIZE); // 设置部分页地址
+        for (j = 0; j < len; j++) {
+            oled_write_data(get_char_data_pointer((uint8_t) ((num / pow(10, original_len - 1 - j)) % 10) + 48) + i * OLED_DEFAULT_COLUMN_SIZE, OLED_DEFAULT_COLUMN_SIZE);
+        }
+    }
+}
+
+/**
+ * @brief 显示十进制数 使用页寻址模式 stable
+ * 超出屏幕列的范围则换行
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param num 要显示的数字 2147483647
+ * @param len 要显示的数字的长度
+ */
+void oled_default_show_number_with_no_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len) { 
+     uint8_t max_row = OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8);
+    uint8_t max_col = OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE;
+    uint8_t default_char_page_size = OLED_DEFAULT_ROW_SIZE / 8;
+    uint8_t i = 0;
+    uint8_t j = 0;
+    uint8_t original_len = len;
+    uint8_t display_len = 0;
+    oled_set_addressing_mode(OLED_PAGE_ADDRESSING_MODE); // 设置为页寻址模式
+    if (y >= max_row) {
+        return;
+    }
+    if (x >= max_col) {
+        return;
+    }
+    while (len) {
+        if (x + len > max_col) {
+            len = max_col - x; // 得到截断之后的长度
+        }
+        for (i = 0; i < default_char_page_size; i++) { // 循环该行占用的页
+            oled_set_page_address_start_column_and_page(y * default_char_page_size + i, x * OLED_DEFAULT_COLUMN_SIZE); // 设置页地址以及起始列地址
+            for (j = 0; j < len; j++) { // 循环写入
+                oled_write_data(get_char_data_pointer((uint8_t) ((num / pow(10, original_len - display_len - 1 - j)) % 10) + 48) + i * OLED_DEFAULT_COLUMN_SIZE, OLED_DEFAULT_COLUMN_SIZE);
+            }
+        } // 每行的输入写入完成
+        display_len += len; // 累计已显示的长度
+        len = original_len - display_len; // 剩余未显示的长度
+        y += 1; // 换行
+        x = 0; // 重置列地址
     }
 }
 
