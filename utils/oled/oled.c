@@ -347,6 +347,12 @@ void OLED_IIC_send_stop() {
     OLED_SDA = 1; // 发送停止信号
 }
 
+/**
+ * @brief 发送数据 stable
+ * 
+ * @param bytes 数据
+ * @param length 数据长度
+ */
 void oled_write_data(uint8_t* bytes, uint8_t length) {
     OLED_IIC_send_initial_info();
     OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
@@ -361,6 +367,12 @@ void oled_write_data(uint8_t* bytes, uint8_t length) {
     OLED_IIC_send_stop();
 }
 
+/**
+ * @brief 发送命令 stable
+ * 
+ * @param command 命令
+ * @param length 命令长度
+ */
 void oled_write_command(uint8_t* command, uint8_t length) {
     OLED_IIC_send_initial_info();
     OLED_IIC_send_byte(OLED_ADDRESS); // 发送设备地址
@@ -375,11 +387,18 @@ void oled_write_command(uint8_t* command, uint8_t length) {
     OLED_IIC_send_stop();
 }
 
+/** 
+ * @brief 清空 oled stable
+ */
 void clear_oled() {
     fill_oled(0);
 }
 
-
+/**
+ * @brief 使用字符填充 oled stable
+ * 
+ * @param val 填充值 0: 填充0 1: 填充1
+ */
 void fill_oled(bit val) {
     if (val) {
         fill_oled_with_char(0xff, OLED_MAX_PAGE, OLED_MAX_COLUMN, 0, 0, OLED_HORIZONTAL_ADDRESSING_MODE);
@@ -388,54 +407,92 @@ void fill_oled(bit val) {
     }
 }
 
+/**
+ * @brief 设置地址模式 stable
+ * 
+ * @param mode 目标模式
+ */
 void oled_set_addressing_mode(uint8_t mode) {
     uint8_t cmds[2] = {OLED_SET_ADDRESSING_MODE, 0};
     cmds[1] = mode;
     oled_write_command(cmds, 2);
 }
 
+/**
+ * @brief 设置水平寻址和垂直寻址模式下的起始和结束的列地址 stable
+ * 
+ * @param start 起始列地址 只取低7位
+ * @param end   结束列地址 只取低7位
+ */
 void oled_set_column_address(uint8_t start, uint8_t end)
 {
-    // TODO 检查参数合法性
     uint8_t cmds[3] = {OLED_SET_COLUMN_ADDRESS, 0, 0};
-    cmds[1] = start;
-    cmds[2] = end;
+    cmds[1] = start & 0x7F;
+    cmds[2] = end & 0x7F;
     oled_write_command(cmds, 3);
 }
 
+/**
+ * @brief 设置水平和垂直寻址模式下的起始和结束的页地址 stable
+ * 
+ * @param start 起始页地址 只取低3位
+ * @param end   结束页地址 只取低3位
+ */
 void oled_set_page_address(uint8_t start, uint8_t end) {
-    // TODO 检查参数合法性
     uint8_t cmds[3] = {OLED_SET_PAGE_ADDRESS, 0, 0};
-    cmds[1] = start;
-    cmds[2] = end;
+    cmds[1] = start & 0x07;
+    cmds[2] = end & 0x07;
     oled_write_command(cmds, 3);
 }
-
+/**
+ * @brief 设置页寻址模式下的列地址的高三位
+ * 
+ * @param col 列地址 只取第5位-7位
+ */
 void oled_set_column_start_address_higher_nibble(uint8_t col) {
-    uint8_t cmd = 0x10 | (col & 0x07);
+    uint8_t cmd = 0x10 | ((col & 0x70) >> 4);
     oled_write_command(&cmd, 1);
 }
-
+/**
+ * @brief 设置页寻址模式下的页地址 stable
+ * 
+ * @param page 页地址 只取低3位 
+ */
 void oled_set_start_page_address(uint8_t page) {
     uint8_t cmd = 0xB0 | (page & 0x07);
     oled_write_command(&cmd, 1);
 }
-
+/**
+ * @brief 设置页寻址模式下的page和起始列地址 stable
+ * 
+ * @param page 页地址 只取低3位
+ * @param col 列地址 只取低7位
+ */
 void oled_set_page_address_start_column_and_page(uint8_t page, uint8_t col) {
     uint8_t cmds[3];
     cmds[0] = 0xB0 | (page & 0x07); // 设置页地址
     cmds[1] = 0x00 | (col & 0x0F); // 设置低4位列地址
-    cmds[2] = 0x10 | (col & 0x07); // 设置高3位列地址
+    cmds[2] = 0x10 | ((col & 0x70) >> 4); // 设置高3位列地址
     oled_write_command(cmds, 3);
 }
 
+/**
+ * @brief 设置页寻址模式下的列地址 stable
+ * 
+ * @param col 列地址 只取低7位
+ */
 void oled_set_page_address_start_column(uint8_t col) {
     uint8_t cmds[2];
     cmds[1] = 0x00 | (col & 0x0F); // 设置低4位列地址
-    cmds[2] = 0x10 | (col & 0x07); // 设置高3位列地址
+    cmds[2] = 0x10 | ((col & 0x70) >> 4); // 设置高3位列地址
     oled_write_command(cmds, 2);
 }
 
+/**
+ * @brief 设置页寻址模式下的列地址的低四位 stable
+ * 
+ * @param col 列地址 只取低4位
+ */
 void oled_set_column_start_address_lower_nibble(uint8_t col) {
     uint8_t cmd = 0x00 | (col & 0x0F);
     oled_write_command(&cmd, 1);
@@ -572,7 +629,7 @@ void oled_default_show_string_with_cut(uint8_t x, uint8_t y, uint8_t* str, uint8
 
 /**
  * @brief 在指定位置显示字符串 超出屏幕列的范围则换行 stable
- * 
+ * 如果超过了最大的显示范围 则不显示
  * @param x 显示的起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
  * @param y 显示的起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
  * @param str 字符串指针
@@ -631,7 +688,7 @@ void oled_default_show_string_with_cut_better(uint8_t x, uint8_t y, uint8_t *str
     }
     oled_set_page_address_start_column(x * OLED_DEFAULT_COLUMN_SIZE);
     for (; i < default_char_page_size; i++) {
-        oled_set_start_page_address(y * default_char_page_size + i); // 设置部分页地址
+        oled_set_page_address_start_column_and_page(y * default_char_page_size + i, x * OLED_DEFAULT_COLUMN_SIZE); // 设置部分页地址
         for (; j < len; j++) {
             oled_write_data(get_char_data_pointer(*iter_str) + i * OLED_DEFAULT_COLUMN_SIZE, OLED_DEFAULT_COLUMN_SIZE);
             iter_str += 1;
@@ -665,31 +722,25 @@ void oled_default_show_string_with_no_cut_better(uint8_t x, uint8_t y, uint8_t *
     if (x >= max_col) {
         return;
     }
-    oled_set_page_address_start_column(x * OLED_DEFAULT_COLUMN_SIZE);
     while (len != 0) {
         
         if (x + len > max_col) {
             len = max_col - x; // 得到截断之后的长度
         }
-        for (i = 0; i < default_char_page_size; i++) {
-            if (len < max_col) { 
-                // 如果列数小于最大列数 则在显示这一行字符的除第一部分以外的字符时 需要将起始列设置为0 必须在下面的循环之前执行
-                oled_set_page_address_start_column_and_page(y * default_char_page_size + i, 0);
-            } else {
-                oled_set_start_page_address(y * default_char_page_size + i); // 设置部分页地址
-            }
+        for (i = 0; i < default_char_page_size; i++) { // 循环该行占用的页
             iter_str = str; // 重置字符串指针
-            for (j = 0; j < len; j++) {
+            oled_set_page_address_start_column_and_page(y * default_char_page_size + i, x * OLED_DEFAULT_COLUMN_SIZE); // 设置页地址以及起始列地址
+            for (j = 0; j < len; j++) { // 循环写入
                 oled_write_data(get_char_data_pointer(*iter_str) + i * OLED_DEFAULT_COLUMN_SIZE, OLED_DEFAULT_COLUMN_SIZE);
                 iter_str += 1;
             }
-        }
-        // 换行
-        display_len += len;
-        str += len;
-        len = original_len - display_len;
-        y += 1;
-        x = 0;
+        } // 每行的输入写入完成
+        display_len += len; // 累计已显示的字符数
+        str += len; // 移动字符串指针
+        len = original_len - display_len; // 剩余未显示的字符数
+        y += 1; // 换行
+        x = 0; // 重置列地址
+
     }
 }
 
