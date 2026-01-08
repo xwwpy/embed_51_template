@@ -25,10 +25,11 @@
 void oled_set_addressing_mode(uint8_t mode);
 
 
-// 设置列起始和结束位置命令 仅当处于水平或垂直寻址模式下有效
+// 设置列起始和结束位置命令 仅当处于水平或垂直寻址模式下有效(并非)
 #define OLED_SET_COLUMN_ADDRESS 0x21 // 前置命令
 // 0-127 列地址 所以仅数据的后七位有效
 void oled_set_column_address(uint8_t start, uint8_t end);
+void reset_column_address();
 
 
 // 设置页起始和结束位置命令 仅当处于水平或垂直寻址模式下有效
@@ -123,4 +124,6 @@ void oled_default_show_number_with_cut(uint8_t x, uint8_t y, uint32_t num, uint8
 void oled_default_show_number_with_no_cut(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
 void oled_default_show_number_with_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
 void oled_default_show_number_with_no_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
+void oled_show_number(uint8_t x, uint8_t y, int32_t num, uint8_t len);
+void oled_show_string(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
 #endif // !__OLED_H__

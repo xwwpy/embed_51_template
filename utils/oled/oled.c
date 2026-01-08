@@ -424,7 +424,7 @@ void oled_set_addressing_mode(uint8_t mode) {
 
 /**
  * @brief 设置水平寻址和垂直寻址模式下的起始和结束的列地址 stable
- * 
+ * 对页寻址模式也有影响 如果设置了起始和终止地址之后再去使用页寻址的话，会出现问题
  * @param start 起始列地址 只取低7位
  * @param end   结束列地址 只取低7位
  */
@@ -434,6 +434,14 @@ void oled_set_column_address(uint8_t start, uint8_t end)
     cmds[1] = start & 0x7F;
     cmds[2] = end & 0x7F;
     oled_write_command(cmds, 3);
+}
+
+/**
+ * @brief 恢复列地址
+ * 
+ */
+void reset_column_address() {
+    oled_set_column_address(0, OLED_MAX_COLUMN - 1); // 恢复列地址
 }
 
 /**
@@ -600,6 +608,7 @@ void oled_default_show_char(uint8_t chr, uint8_t p_x, uint8_t p_y) {
     oled_set_column_address(p_x * OLED_DEFAULT_COLUMN_SIZE, p_x * OLED_DEFAULT_COLUMN_SIZE + OLED_DEFAULT_COLUMN_SIZE - 1);
     oled_set_page_address(p_y * default_char_page_size, p_y * default_char_page_size + default_char_page_size - 1);
     oled_write_data(get_char_data_pointer(chr), OLED_DEFAULT_COLUMN_SIZE * default_char_page_size);
+    reset_column_address();
 }
 
 
@@ -884,6 +893,35 @@ void oled_default_show_number_with_no_cut_better(uint8_t x, uint8_t y, uint32_t 
     }
 }
 
+/**
+ * @brief 显示有符号数
+ * 
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param num 要显示的数字
+ * @param len 要显示的数字的长度（不包含负号）
+ */
+void oled_show_number(uint8_t x, uint8_t y, int32_t num, uint8_t len) {
+    if (num >= 0) {
+        oled_default_show_number_with_no_cut_better(x, y, num, len);
+    } else {
+        oled_default_show_char('-', x, y);
+        oled_default_show_number_with_no_cut_better(x + 1, y, abs(num), len);
+    }
+}
+
+/**
+ * @brief 显示字符串 stable
+ * 显示的字符串长度超出屏幕列的范围则换行 简化调用函数的签名
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param str 要显示的字符串
+ * @param len 要显示的字符串的长度
+ */
+void oled_show_string(uint8_t x, uint8_t y, uint8_t* str, uint8_t len) { 
+    oled_default_show_string_with_no_cut_better(x, y, str, len);
+}
+
 // 实现字符数据获取函数 stable
 uint8_t* get_char_data_pointer(uint8_t chr) {
     return OLED_Font[chr - 32];
@@ -916,6 +954,7 @@ void fill_oled_with_char(uint8_t chr, uint8_t r_len, uint8_t c_len, uint8_t star
         OLED_IIC_receive_ack(); // 接收ACK
     }
     OLED_IIC_send_stop();
+    reset_column_address();
 }
 
 /**

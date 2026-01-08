@@ -49,10 +49,10 @@ void main() {
     //         oled_default_write_char('A', j, i);
     //     }
     // }
-    oled_default_show_string_with_no_cut_better(0, 0, "1234567890", 10);
-    oled_default_show_number_with_no_cut_better(10, 1, 1234567890, 10);
-    oled_default_show_string_with_no_cut_better(0, 2, "12345678910111213141516", 23);
-    // oled_display_on();
+    // oled_default_show_string_with_no_cut_better(0, 0, "1234567890", 10);
+    // oled_default_show_number_with_no_cut_better(10, 1, 1234567890, 10);
+    // oled_default_show_string_with_no_cut_better(0, 2, "12345678910111213141516", 23);
+    oled_show_number(0, 3, -1234567890, 10);
     Delay(1000);
     oled_display_off();
     Delay(1000);
