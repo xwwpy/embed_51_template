@@ -305,8 +305,12 @@ void OLED_IIC_send_byte(uint8_t _data) {
     uint8_t i;
     for (i = 8; i > 0; i--) {
         // IIC规定发送一个字节的数据的时候，从高到低发送
-        uint8_t current_send_bit = ((1 << (i - 1)) & _data) > 0 ? 1: 0;
-        OLED_SDA = current_send_bit; // 发送一个数据位
+        if ((_data & 0x80) == 0x00) { // 减少汇编的指令
+            OLED_SDA = 0;
+        } else {
+            OLED_SDA = 1;
+        }
+        _data <<= 1;
         OLED_SCL = 1; // 置1进行读取
         OLED_SCL = 0; // 置0准备下一位数据
     }

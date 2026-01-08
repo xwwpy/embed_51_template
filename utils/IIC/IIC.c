@@ -21,8 +21,14 @@ void IIC_send_byte(uint8_t _data) {
     uint8_t i;
     for (i = 8; i > 0; i--) {
         // IIC规定发送一个字节的数据的时候，从高到低发送
-        uint8_t current_send_bit = ((1 << (i - 1)) & _data) > 0 ? 1: 0;
-        SDA = current_send_bit; // 发送一个数据位
+        // uint8_t current_send_bit = ((1 << (i - 1)) & _data) > 0 ? 1: 0;
+        // SDA = current_send_bit; // 发送一个数据位
+        if ((_data & 0x80) == 0x00) { // 减少汇编的指令
+            SDA = 0;
+        } else {
+            SDA = 1;
+        }
+        _data <<= 1;
         SCL = 1; // 置1进行读取
         SCL = 0; // 置0准备下一位数据
     }

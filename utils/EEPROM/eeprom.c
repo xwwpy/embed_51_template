@@ -4,35 +4,39 @@
  * @brief 发射起始信号
  * 
  */
-sbit SCL = P2^1;
-sbit SDA = P2^0;
+sbit EEPROM_SCL = P2^1;
+sbit EEPROM_SDA = P2^0;
 #define EEPROM_READ_ADDR 0xA1
 #define EEPROM_WRITE_ADDR 0xA0
 void EEPROM_IIC_send_initial_info() {
     // 先进入空闲状态
-    SCL = 1;
-    SDA = 1;
-    SDA = 0; // 发送起始信号
-    SCL = 0; // 准备发送数据 数据必须在低电平期间准备
+    EEPROM_SCL = 1;
+    EEPROM_SDA = 1;
+    EEPROM_SDA = 0; // 发送起始信号
+    EEPROM_SCL = 0; // 准备发送数据 数据必须在低电平期间准备
 }
 
 void EEPROM_IIC_send_byte(uint8_t _data) {
     uint8_t i;
     for (i = 8; i > 0; i--) {
         // IIC规定发送一个字节的数据的时候，从高到低发送
-        uint8_t current_send_bit = ((1 << (i - 1)) & _data) > 0 ? 1: 0;
-        SDA = current_send_bit; // 发送一个数据位
-        SCL = 1; // 置1进行读取
-        SCL = 0; // 置0准备下一位数据
+        if ((_data & 0x80) == 0x00) { // 减少汇编的指令
+            EEPROM_SDA = 0;
+        } else {
+            EEPROM_SDA = 1;
+        }
+        _data <<= 1;
+        EEPROM_SCL = 1; // 置1进行读取
+        EEPROM_SCL = 0; // 置0准备下一位数据
     }
 }
 
 bit EEPROM_IIC_receive_ack() {
     bit ack;
-    SDA = 1; // 释放SDA数据线
-    SCL = 1; // 置1进行读取
-    ack = SDA; // 读取确认信号
-    SCL = 0; // 置0准备下位数据
+    EEPROM_SDA = 1; // 释放SDA数据线
+    EEPROM_SCL = 1; // 置1进行读取
+    ack = EEPROM_SDA; // 读取确认信号
+    EEPROM_SCL = 0; // 置0准备下位数据
     return ack;
 }
 
@@ -40,26 +44,26 @@ uint8_t EEPROM_IIC_receive_byte() {
     uint8_t i;
     uint8_t _data = 0;
     uint8_t cur_data;
-    SDA = 1; // 释放SDA数据线
+    EEPROM_SDA = 1; // 释放SDA数据线
     for (i = 8; i > 0; i--) {
-        SCL = 1; // 置1进行读取
-        cur_data = SDA;
+        EEPROM_SCL = 1; // 置1进行读取
+        cur_data = EEPROM_SDA;
         _data |= (cur_data << (i - 1)); // 读取一个数据位
-        SCL = 0; // 置0准备下位数据
+        EEPROM_SCL = 0; // 置0准备下位数据
     }
     return _data;
 }
 
 void EEPROM_IIC_send_ack(bit ack) {
-    SDA = ack; // 发送ACK
-    SCL = 1; // 置1进行读取
-    SCL = 0; // 置0准备下位数据
+    EEPROM_SDA = ack; // 发送ACK
+    EEPROM_SCL = 1; // 置1进行读取
+    EEPROM_SCL = 0; // 置0准备下位数据
 }
 
 void EEPROM_IIC_send_stop() {
-    SDA = 0; // 先置0 才能有停止信号
-    SCL = 1; // 置1进行读取
-    SDA = 1; // 发送停止信号
+    EEPROM_SDA = 0; // 先置0 才能有停止信号
+    EEPROM_SCL = 1; // 置1进行读取
+    EEPROM_SDA = 1; // 发送停止信号
 }
 
 
