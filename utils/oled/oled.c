@@ -922,6 +922,52 @@ void oled_show_string(uint8_t x, uint8_t y, uint8_t* str, uint8_t len) {
     oled_default_show_string_with_no_cut_better(x, y, str, len);
 }
 
+/**
+ * @brief 显示浮点数 stable
+ * 
+ * @param x 起始列 0 ~ (128 / OLED_DEFAULT_COLUMN_SIZE) - 1
+ * @param y 起始行 0 ~ (64 / OLED_DEFAULT_ROW_SIZE) - 1
+ * @param num 要显示的数字
+ * @param len 要显示的小数的整数部分长度
+ * @param dot_len 要显示的小数部分的精度
+ */
+void oled_show_float_number(uint8_t x, uint8_t y, float num, uint8_t len, uint8_t dot_len) {
+    uint8_t next_row;
+    uint8_t next_col;
+    uint8_t display_len = len;
+    oled_show_number(x, y, (int32_t) num, len);
+    // 计算显示小数点的位置
+    get_next_row_and_col(&next_row, &next_col, y, x, len, OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8), OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE);
+    oled_default_show_char('.', next_col, next_row);
+    get_next_row_and_col(&next_row, &next_col, next_row, next_col, 1, OLED_MAX_PAGE / (OLED_DEFAULT_ROW_SIZE / 8), OLED_MAX_COLUMN / OLED_DEFAULT_COLUMN_SIZE);
+    oled_show_number(next_col, next_row, (int32_t) (num * pow(10, dot_len)), dot_len);
+}
+
+/**
+ * @brief Get the next row and col的辅助函数
+ * 
+ * @param next_row 显示了指定长度之后下次写入新的行
+ * @param next_col 显示了指定长度之后下次写入新的列
+ * @param start_row 开始行 
+ * @param start_col 列
+ * @param display_len 显示了的长度
+ * @param max_row 最大行
+ * @param max_col 最大列
+ */
+void get_next_row_and_col(uint8_t* next_row, uint8_t* next_col, uint8_t start_row, uint8_t start_col, uint8_t display_len, uint8_t max_row, uint8_t max_col) { 
+    uint8_t temp = start_col + display_len;
+    if (temp >= max_col) { 
+        *next_col = temp % max_col;
+        *next_row = start_row + temp / max_col;
+        if (*next_row >= max_row) {
+            *next_row = *next_row % max_row;
+        }
+    }else {
+        *next_col = temp;
+        *next_row = start_row;
+    }
+}
+
 // 实现字符数据获取函数 stable
 uint8_t* get_char_data_pointer(uint8_t chr) {
     return OLED_Font[chr - 32];

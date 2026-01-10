@@ -6,6 +6,7 @@
 // #include "timer.h"
 #include "oled.h"
 #include "Delay.h"
+#include "18B20.h"
 // void callback(uint8_t _data) {
 //     set_whether_roll(_data);
 // }
@@ -39,29 +40,14 @@
 //     }
 // }
 
-
 void main() {
     uint8_t i = 0;
     uint8_t j = 0;
     oled_init();
-    // for (; j < 4; j++) {
-    //     for (i = 0; i < 16; i++) {
-    //         oled_default_write_char('A', j, i);
-    //     }
-    // }
-    // oled_default_show_string_with_no_cut_better(0, 0, "1234567890", 10);
-    // oled_default_show_number_with_no_cut_better(10, 1, 1234567890, 10);
-    // oled_default_show_string_with_no_cut_better(0, 2, "12345678910111213141516", 23);
-    oled_show_number(0, 3, -1234567890, 10);
-    Delay(1000);
-    oled_display_off();
-    Delay(1000);
-    oled_display_on();
-    Delay(1000);
-    oled_set_display_mod(1);
-    Delay(1000);
-    oled_set_display_mod(0);
+    oled_show_string(0, 0, "current temperature: ", 21);
+    oled_show_float_number(5, 1, get_temperature(), 2, 4);
     while (1) {
-        // Ö÷Ñ­»·
+        Delay(1000);
+        oled_show_float_number(5, 1, get_temperature(), 2, 4);
     }
 }

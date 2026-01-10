@@ -126,4 +126,6 @@ void oled_default_show_number_with_cut_better(uint8_t x, uint8_t y, uint32_t num
 void oled_default_show_number_with_no_cut_better(uint8_t x, uint8_t y, uint32_t num, uint8_t len);
 void oled_show_number(uint8_t x, uint8_t y, int32_t num, uint8_t len);
 void oled_show_string(uint8_t x, uint8_t y, uint8_t* str, uint8_t len);
+void oled_show_float_number(uint8_t x, uint8_t y, float num, uint8_t len, uint8_t dot_len);
+void get_next_row_and_col(uint8_t* next_row, uint8_t* next_col, uint8_t start_row, uint8_t start_col, uint8_t display_len, uint8_t max_row, uint8_t max_col);
 #endif // !__OLED_H__
