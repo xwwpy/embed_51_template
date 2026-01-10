@@ -21,8 +21,10 @@
         "utils/Lcd1602",
         "utils/IIC",
         "utils/led",
-        "utils/timer",
-        "utils/UART"
+        "utils/UART",
+        "utils/1wire",
+        "utils/EEPROM",
+        "utils/timer"
       ],
       "toolchain": "Keil_C51",
       "compileConfig": {
