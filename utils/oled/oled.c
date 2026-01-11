@@ -1,5 +1,4 @@
 #include "oled.h"
-#include "eeprom.h"
 #include "string.h"
 // -32就可以得到对应的字符在数组中的位置 适用于水平和页寻址模式
 code const uint8_t OLED_Font[][16] =
